@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="AI로 나의 업무 간편화하기 — 직장인을 위한 3시간 실습 워크숍 시각안" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2218%22 fill=%22%232563eb%22/><text x=%2232%22 y=%2241%22 text-anchor=%22middle%22 font-size=%2228%22 font-family=%22Arial%22 font-weight=%22700%22 fill=%22white%22>AI</text></svg>" />
+  <title>AI로 나의 업무 간편화하기 — 시각안</title>
+  <style>
+    :root {
+      --paper: #fffaf3;
+      --paper-2: #fff4e7;
+      --surface: #ffffff;
+      --ink: #173247;
+      --muted: #657581;
+      --blue: #2563eb;
+      --blue-dark: #174bb8;
+      --blue-soft: #eaf1ff;
+      --coral: #ff715b;
+      --coral-soft: #fff0ec;
+      --mint: #dff6ed;
+      --line: #e9dfd2;
+      --shadow: 0 24px 60px rgba(31, 61, 84, 0.12);
+      --shadow-soft: 0 12px 30px rgba(31, 61, 84, 0.08);
+      --radius-xl: 34px;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --max: 1180px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
+      line-height: 1.65;
+      letter-spacing: -0.02em;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    .wrap { width: min(calc(100% - 48px), var(--max)); margin-inline: auto; }
+    .section { padding: 112px 0; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 18px;
+      color: var(--blue);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 24px;
+      height: 3px;
+      border-radius: 999px;
+      background: var(--coral);
+    }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { font-size: clamp(48px, 5.4vw, 76px); line-height: 1.08; letter-spacing: -0.06em; }
+    h2 { font-size: clamp(34px, 4vw, 52px); line-height: 1.17; letter-spacing: -0.05em; }
+    h3 { font-size: 22px; line-height: 1.35; letter-spacing: -0.035em; }
+    .lead { color: var(--muted); font-size: 19px; line-height: 1.8; }
+    .section-head { max-width: 720px; margin-bottom: 54px; }
+    .section-head p:last-child { margin-bottom: 0; }
+    .section-head.center { text-align: center; margin-inline: auto; }
+    .section-head.center .eyebrow { justify-content: center; }
+
+    .topbar {
+      background: var(--ink);
+      color: #fff;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 9px 20px;
+    }
+    .topbar span { color: #ffdca8; }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-bottom: 1px solid rgba(233, 223, 210, .8);
+      background: rgba(255, 250, 243, .92);
+      backdrop-filter: blur(16px);
+    }
+    .nav {
+      min-height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 17px; font-weight: 900; }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--blue);
+      color: white;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, .24);
+    }
+    nav { display: flex; align-items: center; gap: 28px; color: #415767; font-size: 14px; font-weight: 700; }
+    nav a:hover { color: var(--blue); }
+    .btn {
+      min-height: 50px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 0 24px;
+      font-weight: 800;
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { background: var(--blue); color: #fff; box-shadow: 0 13px 24px rgba(37, 99, 235, .24); }
+    .btn-primary:hover { background: var(--blue-dark); }
+    .btn-light { background: #fff; border-color: var(--line); color: var(--ink); }
+    .btn-coral { background: var(--coral); color: #fff; box-shadow: 0 13px 24px rgba(255, 113, 91, .24); }
+    .btn-sm { min-height: 42px; padding-inline: 18px; font-size: 14px; }
+
+    .hero { position: relative; overflow: hidden; padding: 82px 0 104px; }
+    .hero::before {
+      content: "";
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      left: -230px;
+      top: -190px;
+      border-radius: 50%;
+      background: #ffe2d7;
+      filter: blur(2px);
+      opacity: .68;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 420px;
+      height: 420px;
+      right: -180px;
+      top: 80px;
+      border-radius: 50%;
+      background: #dce8ff;
+      opacity: .78;
+    }
+    .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1.02fr .98fr; gap: 70px; align-items: center; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 24px;
+      padding: 9px 14px;
+      border: 1px solid #f2d9c9;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .76);
+      color: #7a4a37;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .badge-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 0 5px var(--coral-soft); }
+    .hero h1 { margin-bottom: 24px; }
+    .hero h1 strong { position: relative; color: var(--blue); font-weight: 900; }
+    .hero h1 strong::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 3px;
+      height: 12px;
+      z-index: -1;
+      border-radius: 8px;
+      background: #ffd8bf;
+    }
+    .hero-copy > p { max-width: 600px; margin-bottom: 32px; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .hero-meta { display: flex; gap: 24px; margin-top: 32px; color: #4e6372; font-size: 14px; font-weight: 700; }
+    .hero-meta span { display: flex; align-items: center; gap: 8px; }
+    .check { width: 21px; height: 21px; display: inline-grid; place-items: center; border-radius: 50%; background: var(--mint); color: #0c7a56; font-size: 12px; }
+
+    .desk-card {
+      position: relative;
+      min-height: 0;
+      aspect-ratio: 4 / 3;
+      border: 1px solid rgba(255,255,255,.8);
+      border-radius: 44px;
+      background: linear-gradient(155deg, #f2ddc4 0%, #f9eee1 55%, #e7d0b7 100%);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .desk-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(23, 50, 71, 0) 55%, rgba(23, 50, 71, .18));
+      pointer-events: none;
+    }
+    .hero-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+    }
+    .desk-bg {
+      position: absolute;
+      inset: 48% 0 0;
+      background: linear-gradient(140deg, #d7aa7d, #b87e53);
+      transform: skewY(-5deg);
+      transform-origin: top left;
+    }
+    .plant { position: absolute; right: 38px; top: 46px; width: 90px; height: 150px; }
+    .plant::before, .plant::after { content: ""; position: absolute; border-radius: 100% 0 100% 0; background: #79a787; }
+    .plant::before { width: 42px; height: 78px; top: 0; left: 10px; transform: rotate(-18deg); }
+    .plant::after { width: 48px; height: 90px; top: 28px; right: 4px; transform: rotate(32deg); background: #5d8d71; }
+    .plant-pot { position: absolute; bottom: 0; left: 15px; width: 65px; height: 58px; border-radius: 8px 8px 24px 24px; background: #f18b6f; }
+    .laptop {
+      position: absolute;
+      left: 50%;
+      top: 49%;
+      width: 76%;
+      transform: translate(-50%, -50%) rotate(-1deg);
+    }
+    .screen {
+      height: 300px;
+      padding: 20px;
+      border: 12px solid #28465b;
+      border-bottom-width: 18px;
+      border-radius: 20px 20px 12px 12px;
+      background: #f7fbff;
+      box-shadow: 0 25px 40px rgba(61, 43, 28, .18);
+    }
+    .screen-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+    .screen-dots { display: flex; gap: 5px; }
+    .screen-dots i { display: block; width: 8px; height: 8px; border-radius: 50%; background: #d7e0e7; }
+    .screen-logo { color: var(--blue); font-weight: 900; font-size: 12px; }
+    .prompt {
+      width: 84%;
+      margin-left: auto;
+      padding: 13px 15px;
+      border-radius: 15px 15px 4px 15px;
+      background: var(--blue);
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.55;
+    }
+    .response { display: flex; gap: 10px; margin-top: 16px; }
+    .bot { flex: 0 0 26px; height: 26px; display: grid; place-items: center; border-radius: 9px; background: var(--coral-soft); color: var(--coral); font-size: 13px; font-weight: 900; }
+    .lines { flex: 1; display: grid; gap: 8px; padding-top: 3px; }
+    .lines i { display: block; height: 8px; border-radius: 999px; background: #dce8ef; }
+    .lines i:nth-child(2) { width: 87%; }
+    .lines i:nth-child(3) { width: 72%; }
+    .result-chip { display: inline-flex; margin: 17px 0 0 36px; padding: 7px 10px; border-radius: 8px; background: var(--mint); color: #0c7a56; font-size: 11px; font-weight: 800; }
+    .keyboard { width: 110%; height: 28px; margin-left: -5%; border-radius: 0 0 40px 40px; background: linear-gradient(#d8e1e7, #b8c5cd); box-shadow: 0 10px 20px rgba(62, 46, 36, .16); }
+    .coffee { position: absolute; left: 28px; bottom: 76px; width: 72px; height: 72px; border-radius: 50%; background: #fff; border: 10px solid #ecded1; box-shadow: var(--shadow-soft); }
+    .coffee::before { content: ""; position: absolute; inset: 10px; border-radius: 50%; background: #80513b; }
+    .coffee::after { content: ""; position: absolute; right: -24px; top: 14px; width: 28px; height: 32px; border: 8px solid #ecded1; border-left: 0; border-radius: 0 18px 18px 0; }
+    .note {
+      position: absolute;
+      right: 24px;
+      bottom: 48px;
+      width: 132px;
+      padding: 16px 14px;
+      border-radius: 6px;
+      background: #fff0a8;
+      color: #6d5b24;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 10px 20px rgba(71, 51, 25, .14);
+      transform: rotate(4deg);
+    }
+    .floating-tag {
+      position: absolute;
+      left: 16px;
+      top: 34px;
+      z-index: 2;
+      padding: 12px 15px;
+      border-radius: 15px;
+      background: #fff;
+      box-shadow: var(--shadow-soft);
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .floating-tag b { color: var(--coral); }
+    .desk-card > .note { z-index: 2; }
+
+    .trust-strip { background: #fff; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .trust-row { min-height: 104px; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 54px; }
+    .trust-title { font-weight: 900; white-space: nowrap; }
+    .trust-items { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .trust-item { display: flex; align-items: center; gap: 9px; color: #566b79; font-size: 14px; font-weight: 750; }
+    .trust-icon { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 10px; background: var(--blue-soft); color: var(--blue); }
+
+    .pain-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .pain-card {
+      position: relative;
+      min-height: 286px;
+      padding: 34px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: #fff;
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+    }
+    .pain-card::after { content: ""; position: absolute; right: -34px; bottom: -34px; width: 110px; height: 110px; border-radius: 50%; background: var(--paper-2); }
+    .pain-card:nth-child(2)::after { background: var(--blue-soft); }
+    .pain-card:nth-child(3)::after { background: var(--mint); }
+    .card-number { color: var(--coral); font-size: 14px; font-weight: 900; letter-spacing: .08em; }
+    .pain-card h3 { margin: 18px 0 14px; font-size: 24px; }
+    .pain-card p { color: var(--muted); margin-bottom: 0; }
+
+    .change { background: var(--ink); color: #fff; overflow: hidden; }
+    .change .eyebrow { color: #8fb3ff; }
+    .change .section-head p { color: #afbdc6; }
+    .compare { display: grid; grid-template-columns: 1fr 80px 1fr; gap: 24px; align-items: stretch; }
+    .change-visual {
+      position: relative;
+      height: auto;
+      aspect-ratio: 1672 / 941;
+      margin: -6px 0 28px;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,.18);
+    }
+    .change-visual img { width: 100%; height: 100%; object-fit: contain; object-position: center; }
+    .visual-caption {
+      position: absolute;
+      left: 24px;
+      bottom: 24px;
+      margin: 0;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.92);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(12px);
+    }
+    .visual-caption span { color: var(--blue); margin-right: 8px; }
+    .compare-panel { min-height: 410px; padding: 38px; border-radius: var(--radius-xl); }
+    .compare-before { background: #213f53; }
+    .compare-after { background: #f8f3ea; color: var(--ink); }
+    .panel-tag { display: inline-flex; margin-bottom: 28px; padding: 7px 12px; border-radius: 999px; background: rgba(255,255,255,.1); font-size: 13px; font-weight: 850; }
+    .compare-after .panel-tag { background: var(--mint); color: #0c7a56; }
+    .compare-panel h3 { font-size: 28px; margin-bottom: 22px; }
+    .compare-list { display: grid; gap: 16px; }
+    .compare-line { display: flex; align-items: flex-start; gap: 13px; color: #c3cdd4; }
+    .compare-after .compare-line { color: #526774; }
+    .line-icon { flex: 0 0 31px; height: 31px; display: grid; place-items: center; border-radius: 10px; background: rgba(255,255,255,.08); }
+    .compare-after .line-icon { background: var(--blue-soft); color: var(--blue); }
+    .compare-arrow { display: grid; place-items: center; color: #89a3b5; font-size: 28px; }
+
+    .practice { background: #fff; }
+    .practice-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+    .practice-card {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      gap: 20px;
+      padding: 30px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: var(--paper);
+    }
+    .practice-icon { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 20px; background: var(--blue-soft); color: var(--blue); font-size: 26px; }
+    .practice-card:nth-child(2) .practice-icon { background: var(--coral-soft); color: var(--coral); }
+    .practice-card:nth-child(3) .practice-icon { background: var(--mint); color: #0c7a56; }
+    .practice-card:nth-child(4) .practice-icon { background: #fff0c7; color: #9a6b00; }
+    .practice-card h3 { margin: 4px 0 8px; }
+    .practice-card p { margin: 0; color: var(--muted); }
+
+    .curriculum-grid { display: grid; grid-template-columns: .82fr 1.18fr; gap: 66px; align-items: start; }
+    .curriculum-aside { position: sticky; top: 112px; }
+    .curriculum-aside .lead { margin-bottom: 28px; }
+    .time-badge { display: inline-flex; align-items: center; gap: 11px; padding: 13px 16px; border-radius: 14px; background: var(--coral-soft); color: #b44331; font-weight: 850; }
+    .timeline { display: grid; gap: 18px; }
+    .module { position: relative; display: grid; grid-template-columns: 78px 1fr; gap: 22px; padding: 29px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: #fff; box-shadow: var(--shadow-soft); }
+    .module-no { width: 58px; height: 58px; display: grid; place-items: center; border-radius: 18px; background: var(--blue); color: #fff; font-weight: 900; }
+    .module:nth-child(2) .module-no { background: var(--coral); }
+    .module:nth-child(3) .module-no { background: #1c8b67; }
+    .module h3 { margin: 2px 0 8px; }
+    .module p { margin: 0; color: var(--muted); }
+    .module small { display: block; margin-top: 12px; color: var(--blue); font-weight: 850; }
+
+    .delivery { background: var(--blue-soft); }
+    .workshop-visual {
+      position: relative;
+      height: auto;
+      aspect-ratio: 1672 / 941;
+      margin: -6px 0 26px;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-soft);
+    }
+    .workshop-visual img { width: 100%; height: 100%; object-fit: contain; object-position: center; }
+    .workshop-visual::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 58%, rgba(23,50,71,.28));
+    }
+    .workshop-visual .visual-caption { z-index: 1; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .step { padding: 34px; border-radius: var(--radius-lg); background: #fff; }
+    .step-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 26px; }
+    .step-num { font-size: 15px; color: var(--blue); font-weight: 900; }
+    .step-icon { width: 50px; height: 50px; display: grid; place-items: center; border-radius: 16px; background: var(--paper-2); font-size: 22px; }
+    .step p { margin: 0; color: var(--muted); }
+
+    .instructor-grid {
+      display: grid;
+      grid-template-columns: .78fr 1.22fr;
+      align-items: stretch;
+      border: 1px solid var(--line);
+      border-radius: 40px;
+      background: #fff;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .portrait {
+      position: relative;
+      min-height: 590px;
+      background: linear-gradient(150deg, #e8f0ff, #fff1e8);
+      overflow: hidden;
+    }
+    .portrait::before { content: ""; position: absolute; width: 330px; height: 330px; left: 50%; top: 46px; transform: translateX(-50%); border-radius: 50%; background: #f6cdbb; }
+    .portrait img {
+      position: absolute;
+      inset: 20px 18px 0;
+      width: calc(100% - 36px);
+      height: calc(100% - 20px);
+      object-fit: contain;
+      object-position: center bottom;
+    }
+    .instructor-copy { display: flex; flex-direction: column; justify-content: center; padding: 68px; }
+    .role { color: var(--blue); font-weight: 850; }
+    .instructor-copy h2 { margin: 10px 0 22px; }
+    .quote { margin: 26px 0 0; padding: 24px 25px; border-left: 4px solid var(--coral); border-radius: 0 16px 16px 0; background: var(--paper); color: #405867; font-size: 17px; font-weight: 700; }
+
+    .faq { background: #fff; }
+    .faq-list { max-width: 900px; margin-inline: auto; display: grid; gap: 14px; }
+    details { border: 1px solid var(--line); border-radius: 18px; background: var(--paper); padding: 0 24px; }
+    summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 20px; padding: 22px 0; font-weight: 850; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--blue); font-size: 24px; line-height: 1; }
+    details[open] summary::after { content: "–"; }
+    details p { padding: 0 0 22px; margin: 0; color: var(--muted); }
+
+    .final-cta { padding: 110px 0; }
+    .cta-box {
+      position: relative;
+      min-height: 430px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-radius: 44px;
+      background: var(--ink);
+      color: #fff;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+    .cta-box::before, .cta-box::after { content: ""; position: absolute; border-radius: 50%; opacity: .86; }
+    .cta-box::before { width: 330px; height: 330px; left: -120px; top: -140px; background: var(--blue); }
+    .cta-box::after { width: 260px; height: 260px; right: -80px; bottom: -110px; background: var(--coral); }
+    .cta-inner { position: relative; z-index: 1; max-width: 700px; padding: 50px 30px; }
+    .cta-inner h2 { margin-bottom: 18px; }
+    .cta-inner p { color: #c4d0d8; font-size: 18px; margin-bottom: 30px; }
+    .cta-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .cta-note { margin: 18px 0 0 !important; color: #90a3b0 !important; font-size: 13px !important; }
+
+    footer { padding: 44px 0 110px; border-top: 1px solid var(--line); color: #6c7c87; font-size: 14px; }
+    .footer-row { display: flex; justify-content: space-between; gap: 24px; }
+    .footer-info strong { display: block; color: var(--ink); margin-bottom: 5px; font-size: 16px; }
+    .placeholder { color: #a17142; background: #fff1d7; border-radius: 6px; padding: 2px 7px; font-weight: 800; }
+    .mobile-cta { display: none; }
+
+    @media (max-width: 980px) {
+      nav a:not(.btn) { display: none; }
+      .hero-grid, .curriculum-grid { grid-template-columns: 1fr; }
+      .hero-copy { max-width: 720px; }
+      .desk-card { min-height: 0; }
+      .trust-row { grid-template-columns: 1fr; gap: 14px; padding: 28px 0; }
+      .trust-items { grid-template-columns: repeat(2, 1fr); }
+      .pain-grid, .steps { grid-template-columns: 1fr; }
+      .pain-card { min-height: 0; }
+      .compare { grid-template-columns: 1fr; }
+      .change-visual { height: auto; }
+      .compare-arrow { transform: rotate(90deg); min-height: 46px; }
+      .curriculum-aside { position: static; }
+      .instructor-grid { grid-template-columns: 1fr; }
+      .portrait { min-height: 560px; }
+      .workshop-visual { height: auto; }
+    }
+
+    @media (max-width: 640px) {
+      .wrap { width: min(calc(100% - 32px), var(--max)); }
+      .section { padding: 78px 0; }
+      .topbar { font-size: 12px; }
+      .nav { min-height: 66px; }
+      .brand span:last-child { font-size: 14px; }
+      .nav .btn { display: none; }
+      .hero { padding: 58px 0 72px; }
+      .hero-grid { gap: 44px; }
+      h1 { font-size: 45px; }
+      h2 { font-size: 35px; }
+      .lead { font-size: 17px; }
+      .hero-actions { display: grid; }
+      .hero-meta { display: grid; gap: 10px; }
+      .desk-card { min-height: 0; border-radius: 28px; }
+      .hero-photo { object-position: center; }
+      .screen { height: 232px; }
+      .floating-tag, .note { font-size: 10px; }
+      .trust-items { grid-template-columns: 1fr; }
+      .practice-grid { grid-template-columns: 1fr; }
+      .practice-card { grid-template-columns: 52px 1fr; padding: 24px; }
+      .practice-icon { width: 52px; height: 52px; border-radius: 16px; }
+      .compare-panel { min-height: 0; padding: 28px; }
+      .change-visual { height: auto; border-radius: 22px; }
+      .visual-caption { left: 14px; right: 14px; bottom: 14px; padding: 10px 12px; font-size: 12px; }
+      .module { grid-template-columns: 54px 1fr; padding: 22px; gap: 14px; }
+      .module-no { width: 50px; height: 50px; }
+      .portrait { min-height: 450px; }
+      .portrait img { inset: 16px 12px 0; width: calc(100% - 24px); height: calc(100% - 16px); }
+      .workshop-visual { height: auto; border-radius: 22px; }
+      .instructor-copy { padding: 38px 28px; }
+      .cta-box { min-height: 470px; border-radius: 28px; }
+      .cta-actions { display: grid; }
+      .footer-row { display: grid; }
+      .mobile-cta {
+        position: fixed;
+        display: grid;
+        grid-template-columns: 1fr 1.25fr;
+        gap: 9px;
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        z-index: 50;
+        padding: 9px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: rgba(255,255,255,.95);
+        box-shadow: 0 16px 44px rgba(23, 50, 71, .2);
+        backdrop-filter: blur(16px);
+      }
+      .mobile-cta .btn { min-height: 48px; padding-inline: 12px; font-size: 13px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">AI를 처음 쓰는 직장인을 위한 <span>3시간 실습 워크숍</span></div>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#top" aria-label="맨 위로">
+        <span class="brand-mark">AI</span>
+        <span>AI로 나의 업무 간편화하기</span>
+      </a>
+      <nav aria-label="주요 메뉴">
+        <a href="#benefit">기대 효과</a>
+        <a href="#practice">업무 활용</a>
+        <a href="#curriculum">교육 내용</a>
+        <a href="#instructor">강사 소개</a>
+        <a href="#faq">FAQ</a>
+        <a class="btn btn-primary btn-sm" href="#contact">강의 문의</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <div class="badge"><span class="badge-dot"></span> 초보자를 위한 실무형 AI 교육</div>
+          <h1>복잡한 업무,<br><strong>AI로 더 가볍게</strong></h1>
+          <p class="lead">질문 만들기부터 이메일, 문서 요약, 보고서 초안까지. 내일 바로 써먹을 수 있는 AI 업무 활용법을 직접 연습합니다.</p>
+          <div class="hero-actions">
+            <a class="btn btn-coral" href="#contact">카카오톡으로 문의 <span aria-hidden="true">→</span></a>
+            <a class="btn btn-light" href="#curriculum">교육 내용 보기</a>
+          </div>
+          <div class="hero-meta">
+            <span><i class="check">✓</i> 3시간 참여형 실습</span>
+            <span><i class="check">✓</i> AI 입문 직장인 대상</span>
+          </div>
+        </div>
+
+        <div class="desk-card" aria-label="노트북으로 AI 업무를 실습하는 따뜻한 데스크 장면">
+          <img class="hero-photo" src="hero-office-v2.png" alt="밝은 사무 공간에서 노트북으로 AI 업무를 실습하는 직장인" />
+          <div class="floating-tag"><b>WORK SMARTER</b><br>한 번에 하나씩, 쉽게</div>
+          <div class="note">오늘의 목표<br>“초안부터 가볍게!”</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="trust-strip" aria-label="교육 특징">
+      <div class="wrap trust-row">
+        <div class="trust-title">이 강의는 이렇게 다릅니다</div>
+        <div class="trust-items">
+          <div class="trust-item"><span class="trust-icon">01</span> 어려운 용어 없이</div>
+          <div class="trust-item"><span class="trust-icon">02</span> 실제 업무로 실습</div>
+          <div class="trust-item"><span class="trust-icon">03</span> 결과물을 직접 확인</div>
+          <div class="trust-item"><span class="trust-icon">04</span> 내 업무에 적용</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="benefit">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Why this workshop</p>
+          <h2>매일 반복되는 업무,<br>혼자서 오래 붙잡고 있나요?</h2>
+          <p class="lead">AI는 일을 대신하는 마법이 아니라, 생각의 첫걸음을 빠르게 만드는 실용적인 동료입니다.</p>
+        </div>
+        <div class="pain-grid">
+          <article class="pain-card">
+            <span class="card-number">PROBLEM 01</span>
+            <h3>첫 문장을 시작하기 어렵다</h3>
+            <p>이메일과 보고서를 쓰기 전, 빈 화면 앞에서 오래 고민합니다.</p>
+          </article>
+          <article class="pain-card">
+            <span class="card-number">PROBLEM 02</span>
+            <h3>긴 자료에서 핵심을 놓친다</h3>
+            <p>회의 기록과 참고 문서를 다시 읽느라 중요한 판단이 늦어집니다.</p>
+          </article>
+          <article class="pain-card">
+            <span class="card-number">PROBLEM 03</span>
+            <h3>AI에게 무엇을 물을지 막막하다</h3>
+            <p>도구는 열어 보았지만 원하는 결과를 얻는 질문법을 몰라 포기합니다.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section change">
+      <div class="wrap">
+        <div class="section-head center">
+          <p class="eyebrow">Before & After</p>
+          <h2>일의 시작이 가벼워지면<br>마무리도 빨라집니다</h2>
+          <p class="lead">완성된 답을 기다리는 대신, AI와 초안을 만들고 내 판단으로 다듬는 방식을 연습합니다.</p>
+        </div>
+        <figure class="change-visual">
+          <img src="organized-work-v2.png" alt="AI로 흩어진 업무 자료를 정돈된 결과물로 바꾸는 데스크 장면" />
+          <figcaption class="visual-caption"><span>AI 업무 정리 장면</span>메모와 자료를 판단 가능한 결과로</figcaption>
+        </figure>
+        <div class="compare">
+          <div class="compare-panel compare-before">
+            <span class="panel-tag">기존의 업무 방식</span>
+            <h3>처음부터 혼자 완성하려고 합니다</h3>
+            <div class="compare-list">
+              <div class="compare-line"><span class="line-icon">×</span><span>자료를 처음부터 끝까지 다시 읽기</span></div>
+              <div class="compare-line"><span class="line-icon">×</span><span>매번 비슷한 이메일을 새로 작성하기</span></div>
+              <div class="compare-line"><span class="line-icon">×</span><span>보고서의 구조부터 혼자 고민하기</span></div>
+            </div>
+          </div>
+          <div class="compare-arrow" aria-hidden="true">→</div>
+          <div class="compare-panel compare-after">
+            <span class="panel-tag">AI와 함께하는 방식</span>
+            <h3>초안을 빠르게 만들고 판단에 집중합니다</h3>
+            <div class="compare-list">
+              <div class="compare-line"><span class="line-icon">✓</span><span>긴 자료의 핵심과 빠진 항목 확인하기</span></div>
+              <div class="compare-line"><span class="line-icon">✓</span><span>상황에 맞는 이메일 초안부터 시작하기</span></div>
+              <div class="compare-line"><span class="line-icon">✓</span><span>목적에 맞는 보고서 뼈대 만들기</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section practice" id="practice">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Hands-on practice</p>
+          <h2>직장인이 가장 자주 하는<br>네 가지 업무로 연습합니다</h2>
+        </div>
+        <div class="practice-grid">
+          <article class="practice-card">
+            <div class="practice-icon">?</div>
+            <div><h3>좋은 질문 만들기</h3><p>목적, 맥락, 결과 형식을 담아 원하는 답을 얻는 기본 질문 구조를 익힙니다.</p></div>
+          </article>
+          <article class="practice-card">
+            <div class="practice-icon">✉</div>
+            <div><h3>업무 이메일 작성</h3><p>상대와 상황에 맞는 말투로 안내, 요청, 회신 이메일의 초안을 만듭니다.</p></div>
+          </article>
+          <article class="practice-card">
+            <div class="practice-icon">≡</div>
+            <div><h3>긴 문서 요약</h3><p>중요한 결정, 핵심 근거, 다음 행동을 놓치지 않도록 긴 자료를 정리합니다.</p></div>
+          </article>
+          <article class="practice-card">
+            <div class="practice-icon">▤</div>
+            <div><h3>보고서 초안</h3><p>보고 목적에 맞는 목차와 핵심 문장을 먼저 만든 뒤 내 정보로 완성합니다.</p></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="curriculum">
+      <div class="wrap curriculum-grid">
+        <aside class="curriculum-aside">
+          <p class="eyebrow">3-hour curriculum</p>
+          <h2>듣고 끝나는 강의가 아닌<br>직접 해보는 워크숍</h2>
+          <p class="lead">설명은 짧게, 실습은 충분히. 초보자도 순서대로 따라올 수 있도록 구성합니다.</p>
+          <div class="time-badge">◷ 총 3시간 · 참여형 실습</div>
+        </aside>
+        <div class="timeline">
+          <article class="module">
+            <div class="module-no">01</div>
+            <div><h3>AI와 일하는 기본 원리</h3><p>AI가 잘하는 일과 사람이 판단해야 하는 일을 구분하고, 안전하게 활용하는 기본 기준을 배웁니다.</p><small>이해 → 기본 질문 구조</small></div>
+          </article>
+          <article class="module">
+            <div class="module-no">02</div>
+            <div><h3>네 가지 핵심 업무 실습</h3><p>이메일, 문서 요약, 보고서 초안을 직접 만들며 질문을 수정하고 결과를 비교합니다.</p><small>실습 → 결과물 확인</small></div>
+          </article>
+          <article class="module">
+            <div class="module-no">03</div>
+            <div><h3>내 업무에 적용하는 방법</h3><p>반복 업무 하나를 골라 다시 사용할 수 있는 나만의 질문 템플릿으로 정리합니다.</p><small>적용 → 다음 업무 계획</small></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section delivery">
+      <div class="wrap">
+        <div class="section-head center">
+          <p class="eyebrow">How it works</p>
+          <h2>교육 환경에 맞춰<br>진행 방식을 함께 정합니다</h2>
+        </div>
+        <figure class="workshop-visual">
+          <img src="workshop-v2.png" alt="밝은 교육장에서 노트북으로 AI를 실습하는 직장인들" />
+          <figcaption class="visual-caption"><span>참여형 워크숍</span>설명보다 직접 해보는 시간</figcaption>
+        </figure>
+        <div class="steps">
+          <article class="step"><div class="step-top"><span class="step-num">STEP 01</span><span class="step-icon">💬</span></div><h3>문의와 교육 목적 확인</h3><p>참여자 수준, 인원, 자주 하는 업무, 기대하는 결과를 확인합니다.</p></article>
+          <article class="step"><div class="step-top"><span class="step-num">STEP 02</span><span class="step-icon">✎</span></div><h3>실습 예시 조정</h3><p>조직과 직무에 맞는 이메일, 문서, 보고서 사례로 실습 내용을 다듬습니다.</p></article>
+          <article class="step"><div class="step-top"><span class="step-num">STEP 03</span><span class="step-icon">▶</span></div><h3>3시간 참여형 진행</h3><p>설명, 시연, 개인 실습, 결과 확인의 순서로 부담 없이 따라갑니다.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="instructor">
+      <div class="wrap">
+        <div class="instructor-grid">
+          <div class="portrait"><img src="instructor.png" alt="강사 백형진" /></div>
+          <div class="instructor-copy">
+            <p class="eyebrow">Instructor</p>
+            <span class="role">미라클마케팅 연구원</span>
+            <h2>백형진</h2>
+            <p class="lead">AI가 낯선 직장인도 자신의 업무에서 바로 시작할 수 있도록, 쉬운 설명과 실제 예시를 중심으로 워크숍을 구성합니다.</p>
+            <div class="quote">“어려운 기능을 많이 아는 것보다, 오늘의 업무 하나를 가볍게 만드는 경험부터 시작합니다.”</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section faq" id="faq">
+      <div class="wrap">
+        <div class="section-head center">
+          <p class="eyebrow">Frequently asked questions</p>
+          <h2>자주 묻는 질문</h2>
+        </div>
+        <div class="faq-list">
+          <details open><summary>AI를 한 번도 사용하지 않아도 참여할 수 있나요?</summary><p>네. 이 시각안은 AI 입문 직장인을 기준으로 설계했습니다. 실제 안내 문구와 준비 사항은 교육 환경에 맞춰 확정합니다.</p></details>
+          <details><summary>개인 노트북이 필요한가요?</summary><p>참여형 실습을 위해 개인 기기 사용을 권장하는 방향입니다. 계정과 사전 준비 사항은 최종 교육 조건에 맞춰 안내합니다.</p></details>
+          <details><summary>우리 조직의 업무 사례로 진행할 수 있나요?</summary><p>문의 단계에서 자주 사용하는 문서와 업무 상황을 확인한 뒤, 가능한 범위에서 실습 예시를 조정하는 흐름으로 설계했습니다.</p></details>
+          <details><summary>교육 일정과 비용은 어떻게 확인하나요?</summary><p>카카오톡 또는 외부 문의 폼으로 희망 일정, 인원, 장소를 남기면 협의할 수 있도록 연결합니다.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="final-cta" id="contact">
+      <div class="wrap">
+        <div class="cta-box">
+          <div class="cta-inner">
+            <h2>우리 팀의 반복 업무,<br>AI로 가볍게 시작해 보세요</h2>
+            <p>희망 일정과 참여 인원을 남겨주시면 교육 환경에 맞는 진행 방법을 함께 정리합니다.</p>
+            <div class="cta-actions">
+              <a class="btn btn-coral" href="#">카카오톡 문의 <span aria-hidden="true">→</span></a>
+              <a class="btn btn-light" href="#">외부 문의 폼 열기</a>
+            </div>
+            <p class="cta-note"><span class="placeholder">실제 링크는 개발 전에 교체</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <div class="footer-info"><strong>AI로 나의 업무 간편화하기</strong>백형진 · 미라클마케팅 연구원</div>
+      <div>© 2026. Visual blueprint preview.</div>
+    </div>
+  </footer>
+
+  <div class="mobile-cta" aria-label="모바일 문의 버튼">
+    <a class="btn btn-light" href="#curriculum">교육 내용</a>
+    <a class="btn btn-primary" href="#contact">강의 문의</a>
+  </div>
+</body>
+</html>
